@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capsules — Stories That Move</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===========================================
+           CAPSULES DEMO DECK
+           Aesthetic: Ethereal, editorial, serene
+           Inspired by capsules.ink brand language
+           =========================================== */
+
+        :root {
+            --bg-page: #EDE8DD;
+            --bg-slide: #F5F0E8;
+            --bg-slide-alt: #EDE8DD;
+            --bg-white: #FFFFFF;
+            --bg-dark: #1a1a1a;
+            --text-primary: #0a0a0a;
+            --text-body: #4a4a4a;
+            --text-label: #8a8a8a;
+            --text-ghost: #DDD8CE;
+            --accent-taupe: #B0A898;
+            --accent-purple: #9B8ACB;
+            --accent-gold: #C9A962;
+            --border-light: #E0DCD4;
+
+            --font-serif: 'Cormorant', Georgia, serif;
+            --font-sans: 'DM Sans', -apple-system, sans-serif;
+
+            --title-size: clamp(3rem, 8vw, 7rem);
+            --h2-size: clamp(2rem, 5vw, 3.5rem);
+            --h3-size: clamp(1.2rem, 2vw, 1.5rem);
+            --body-size: clamp(1rem, 1.5vw, 1.2rem);
+            --label-size: clamp(0.7rem, 1vw, 0.85rem);
+
+            --slide-padding: clamp(3rem, 6vw, 5rem);
+            --ease: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-soft: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html {
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-page);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            height: 100%;
+        }
+
+        /* ===========================================
+           SLIDE BASE
+           =========================================== */
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            padding: var(--slide-padding);
+        }
+
+        .slide-inner {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-height: 100%;
+            overflow: hidden;
+        }
+
+        /* ===========================================
+           TYPOGRAPHY
+           =========================================== */
+        h1 {
+            font-family: var(--font-serif);
+            font-size: var(--title-size);
+            font-weight: 300;
+            line-height: 1.05;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        h2 {
+            font-family: var(--font-serif);
+            font-size: var(--h2-size);
+            font-weight: 400;
+            line-height: 1.15;
+            letter-spacing: -0.01em;
+            color: var(--text-primary);
+        }
+
+        h3 {
+            font-family: var(--font-sans);
+            font-size: var(--h3-size);
+            font-weight: 500;
+            line-height: 1.3;
+            color: var(--text-primary);
+        }
+
+        p {
+            font-size: var(--body-size);
+            line-height: 1.7;
+            color: var(--text-body);
+            font-weight: 300;
+        }
+
+        .label {
+            font-family: var(--font-sans);
+            font-size: var(--label-size);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: var(--text-label);
+        }
+
+        .section-num {
+            font-family: var(--font-serif);
+            font-size: clamp(4rem, 10vw, 8rem);
+            font-style: italic;
+            font-weight: 300;
+            color: var(--text-ghost);
+            line-height: 1;
+            position: absolute;
+            right: var(--slide-padding);
+            top: var(--slide-padding);
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s var(--ease-soft), transform 0.8s var(--ease-soft);
+        }
+
+        .slide.visible .section-num {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .thin-rule {
+            width: 60px;
+            height: 1px;
+            background: var(--accent-taupe);
+            margin: 1.5rem 0;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.8s var(--ease);
+        }
+
+        .slide.visible .thin-rule {
+            transform: scaleX(1);
+        }
+
+        /* ===========================================
+           ANIMATIONS — Reveal on scroll
+           =========================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s var(--ease-soft), transform 0.7s var(--ease-soft);
+        }
+
+        .reveal-fade {
+            opacity: 0;
+            transition: opacity 0.9s var(--ease-soft);
+        }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-40px);
+            transition: opacity 0.7s var(--ease-soft), transform 0.7s var(--ease-soft);
+        }
+
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(40px);
+            transition: opacity 0.7s var(--ease-soft), transform 0.7s var(--ease-soft);
+        }
+
+        .reveal-scale {
+            opacity: 0;
+            transform: scale(0.92);
+            transition: opacity 0.7s var(--ease-soft), transform 0.7s var(--ease-soft);
+        }
+
+        .slide.visible .reveal,
+        .slide.visible .reveal-fade,
+        .slide.visible .reveal-left,
+        .slide.visible .reveal-right,
+        .slide.visible .reveal-scale {
+            opacity: 1;
+            transform: none;
+        }
+
+        .slide.visible .reveal:nth-child(1) { transition-delay: 0.05s; }
+        .slide.visible .reveal:nth-child(2) { transition-delay: 0.15s; }
+        .slide.visible .reveal:nth-child(3) { transition-delay: 0.3s; }
+        .slide.visible .reveal:nth-child(4) { transition-delay: 0.45s; }
+        .slide.visible .reveal:nth-child(5) { transition-delay: 0.6s; }
+        .slide.visible .reveal:nth-child(6) { transition-delay: 0.75s; }
+
+        /* ===========================================
+           CURSOR-TRIGGERED ANIMATIONS
+           =========================================== */
+        .hover-lift {
+            transition: transform 0.4s var(--ease-soft), box-shadow 0.4s var(--ease-soft);
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        }
+
+        .hover-glow {
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .hover-glow:hover {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 3px rgba(143, 168, 154, 0.15);
+        }
+
+        .tilt-card {
+            transition: transform 0.15s ease-out;
+            will-change: transform;
+        }
+
+        /* ===========================================
+           FLOATING AMBIENT ELEMENTS
+           =========================================== */
+        @keyframes float-slow {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(1deg); }
+        }
+
+        @keyframes float-slower {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(-0.5deg); }
+        }
+
+        @keyframes drift {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(10px); }
+        }
+
+        .float-el {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.35;
+            pointer-events: none;
+        }
+
+        .float-1 { animation: float-slow 8s var(--ease-soft) infinite; }
+        .float-2 { animation: float-slower 10s var(--ease-soft) infinite 1s; }
+        .float-3 { animation: drift 12s var(--ease-soft) infinite 2s; }
+
+        /* ===========================================
+           PROGRESS BAR
+           =========================================== */
+        /* ===========================================
+           PERSISTENT LOGO
+           =========================================== */
+        .deck-logo {
+            position: fixed;
+            top: clamp(1.2rem, 2.5vw, 2rem);
+            left: clamp(1.5rem, 3vw, 2.5rem);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+
+        .deck-logo:hover { opacity: 1; }
+
+        .deck-logo img {
+            height: clamp(28px, 3vw, 38px);
+            width: auto;
+        }
+
+        .deck-logo span {
+            font-family: var(--font-sans);
+            font-size: clamp(0.7rem, 1vw, 0.85rem);
+            font-weight: 400;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--text-primary);
+        }
+
+        .progress-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: var(--text-primary);
+            z-index: 100;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        /* ===========================================
+           CARD GRID
+           =========================================== */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: clamp(1rem, 2vw, 1.5rem);
+        }
+
+        .card {
+            background: var(--bg-white);
+            border: 1px solid var(--border-light);
+            border-radius: 0;
+            padding: clamp(1.5rem, 2.5vw, 2rem);
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .card-icon {
+            font-size: 1.5rem;
+            opacity: 0.7;
+        }
+
+        .card h3 {
+            font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+        }
+
+        .card p {
+            font-size: clamp(0.8rem, 1vw, 0.95rem);
+            color: var(--text-body);
+        }
+
+        /* ===========================================
+           SPLIT LAYOUT
+           =========================================== */
+        .split {
+            display: flex;
+            gap: clamp(3rem, 6vw, 6rem);
+            align-items: center;
+            flex: 1;
+        }
+
+        .split > * { flex: 1; }
+
+        /* ===========================================
+           QUOTE
+           =========================================== */
+        .quote-block {
+            max-width: 700px;
+        }
+
+        .quote-block p {
+            font-family: var(--font-serif);
+            font-size: clamp(1.4rem, 3vw, 2.2rem);
+            color: var(--text-primary);
+            font-style: italic;
+            font-weight: 300;
+            line-height: 1.4;
+        }
+
+        .quote-attr {
+            font-family: var(--font-sans);
+            font-size: var(--label-size);
+            color: var(--text-label);
+            margin-top: 1rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        /* ===========================================
+           TAGS
+           =========================================== */
+        .tag {
+            display: inline-block;
+            background: rgba(155, 138, 203, 0.1);
+            border: 1px solid rgba(155, 138, 203, 0.25);
+            color: var(--accent-purple);
+            font-size: clamp(0.7rem, 0.9vw, 0.85rem);
+            font-weight: 400;
+            padding: 0.3em 1em;
+            border-radius: 0;
+            letter-spacing: 0.05em;
+        }
+
+        /* ===========================================
+           CAPSULE EMBED (Slide 1)
+           =========================================== */
+        .capsule-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .capsule-bg iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            filter: blur(4px) saturate(0.75);
+            transform: scale(1.05);
+            opacity: 0.5;
+        }
+
+        .capsule-bg-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(
+                180deg,
+                rgba(245, 240, 232, 0.75) 0%,
+                rgba(245, 240, 232, 0.45) 50%,
+                rgba(245, 240, 232, 0.75) 100%
+            );
+            z-index: 1;
+        }
+
+        /* ===========================================
+           STEP NUMBERS
+           =========================================== */
+        .step-num {
+            font-family: var(--font-serif);
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            font-weight: 300;
+            color: var(--text-ghost);
+            line-height: 1;
+        }
+
+        /* ===========================================
+           RESPONSIVE
+           =========================================== */
+        @media (max-width: 768px) {
+            .split { flex-direction: column; gap: 2rem; }
+            .card-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-height: 600px) {
+            :root { --slide-padding: 2rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Persistent logo -->
+    <div class="deck-logo">
+        <img src="capsules-logo.png" alt="Capsules">
+        <span>Capsules</span>
+    </div>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- ============================================
+         SLIDE 1: TITLE — Capsule as dreamy backdrop
+         ============================================ -->
+    <section class="slide" id="s1" style="background:var(--bg-slide);">
+        <!-- Capsule iframe — interactive, scroll it live during presentation -->
+        <div class="capsule-bg" style="pointer-events:auto;">
+            <iframe src="https://app.capsules.ink/rebeccagodfrey/adaptive-empathetic-intelligence" loading="eager" allow="autoplay" style="pointer-events:auto;"></iframe>
+            <div class="capsule-bg-overlay" style="pointer-events:none;"></div>
+        </div>
+
+        <div class="float-el float-1" style="width:300px;height:300px;background:rgba(176,168,152,0.3);top:-50px;right:10%;"></div>
+        <div class="float-el float-2" style="width:200px;height:200px;background:rgba(176,168,152,0.2);bottom:10%;left:5%;"></div>
+
+        <div class="slide-inner" style="position:relative;z-index:2;align-items:center;text-align:center;pointer-events:none;">
+            <div class="label reveal" style="margin-bottom:2rem;text-shadow:0 1px 8px rgba(229,240,238,0.9);">A New Storytelling Primitive</div>
+            <h1 class="reveal" style="margin-bottom:0.5rem;text-shadow:0 2px 20px rgba(229,240,238,1), 0 0 40px rgba(229,240,238,0.8);">Capsules</h1>
+            <div class="thin-rule" style="margin:1rem auto;"></div>
+            <div class="label reveal" style="letter-spacing:0.4em;text-shadow:0 1px 8px rgba(229,240,238,0.9);">Stories that move people</div>
+            <p class="reveal" style="margin-top:clamp(2rem,4vw,3rem);font-size:var(--label-size);color:var(--text-label);text-shadow:0 1px 6px rgba(229,240,238,0.8);">
+                Lina Pauline · Co-Founder · capsules.ink
+            </p>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 2: THE PROBLEM
+         ============================================ -->
+    <section class="slide" id="s2" style="background:var(--bg-slide-alt);">
+        <span class="section-num">01</span>
+
+        <div class="slide-inner">
+            <div class="split">
+                <div style="padding-left:clamp(1rem,3vw,3rem);">
+                    <div class="label reveal">The Problem</div>
+                    <div class="thin-rule"></div>
+                    <h2 class="reveal" style="max-width:500px;">
+                        We're pouring new capabilities into old containers.
+                    </h2>
+                    <div style="margin-top:clamp(1rem,2vw,1.5rem);display:flex;flex-direction:column;gap:0.6rem;max-width:450px;">
+                        <p class="reveal">Text, image, video, and sound can now be generated at unprecedented speed and scale.</p>
+                        <p class="reveal">But publishing formats haven't changed. Blog posts, PDFs, slide decks.</p>
+                        <p class="reveal" style="color:var(--text-primary);font-weight:400;">More content than ever, and more similar than ever.</p>
+                    </div>
+                </div>
+                <div class="reveal-scale" style="display:flex;justify-content:center;align-items:center;">
+                    <div class="hover-lift" style="width:100%;max-width:550px;overflow:hidden;border:1px solid var(--border-light);box-shadow:0 15px 40px rgba(0,0,0,0.08);">
+                        <video autoplay muted loop playsinline style="width:100%;height:auto;display:block;">
+                            <source src="capsule-bec.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 3: THE SOLUTION
+         ============================================ -->
+    <section class="slide" id="s3" style="background:var(--bg-slide);">
+        <span class="section-num">02</span>
+
+        <div class="slide-inner">
+            <div class="split">
+                <div class="reveal-scale" style="display:flex;justify-content:center;align-items:center;">
+                    <div class="hover-lift" style="width:100%;max-width:550px;overflow:hidden;border:1px solid var(--border-light);box-shadow:0 15px 40px rgba(0,0,0,0.08);">
+                        <video autoplay muted loop playsinline style="width:100%;height:auto;display:block;">
+                            <source src="capsule-timour.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </div>
+                <div style="padding-right:clamp(1rem,3vw,3rem);">
+                    <div class="label reveal">The Solution</div>
+                    <div class="thin-rule"></div>
+                    <h2 class="reveal" style="max-width:500px;">
+                        <a href="https://www.nytimes.com/projects/2012/snow-fall/index.html#/?part=tunnel-creek" target="_blank" style="color:var(--text-primary);text-decoration:underline;text-underline-offset:4px;">New York Times Snowfall</a> for the masses.
+                    </h2>
+                    <div style="margin-top:clamp(1rem,2vw,1.5rem);display:flex;flex-direction:column;gap:0.6rem;max-width:450px;">
+                        <p class="reveal">Capsules transforms writing into cinematic, scroll-driven, interactive experiences.</p>
+                        <p class="reveal">Write scenes. Generate visuals with AI. Publish immersive stories.</p>
+                        <p class="reveal" style="font-weight:400;color:var(--text-primary);">One link. No code. Embeds anywhere.</p>
+                    </div>
+                    <div class="reveal" style="margin-top:clamp(1.5rem,2.5vw,2rem);display:flex;flex-wrap:wrap;gap:0.5rem;">
+                        <span class="tag">Scroll-Driven</span>
+                        <span class="tag">AI-Native</span>
+                        <span class="tag">Zero Code</span>
+                        <span class="tag">Embeddable</span>
+                        <span class="tag">Cinematic</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 4: HOW IT WORKS
+         ============================================ -->
+    <section class="slide" id="s5" style="background:var(--bg-slide);">
+        <span class="section-num">03</span>
+
+        <div class="slide-inner">
+            <div class="split">
+                <div style="padding-left:clamp(1rem,3vw,3rem);">
+                    <div class="label reveal">How It Works</div>
+                    <div class="thin-rule"></div>
+                    <h2 class="reveal" style="margin-bottom:clamp(1.5rem,2vw,2rem);">From writing to interactive experience.</h2>
+
+                    <div style="display:flex;flex-direction:column;gap:clamp(0.75rem,1.5vw,1rem);">
+                        <div class="card hover-lift hover-glow tilt-card reveal">
+                            <div class="step-num">01</div>
+                            <h3>Write Scenes</h3>
+                            <p>Structure your story as scenes in the Capsule Launcher</p>
+                        </div>
+                        <div class="card hover-lift hover-glow tilt-card reveal">
+                            <div class="step-num">02</div>
+                            <h3>Generate Visuals</h3>
+                            <p>AI creates images and video matched to your narrative</p>
+                        </div>
+                        <div class="card hover-lift hover-glow tilt-card reveal">
+                            <div class="step-num">03</div>
+                            <h3>Publish</h3>
+                            <p>One click. Shareable link. Embeds in any website or bio</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="reveal-scale" style="display:flex;justify-content:center;align-items:center;">
+                    <div class="hover-lift" style="width:100%;max-width:500px;overflow:hidden;border:1px solid var(--border-light);box-shadow:0 15px 40px rgba(0,0,0,0.08);">
+                        <video controls playsinline style="width:100%;height:auto;display:block;">
+                            <source src="capsulesdemo.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 6: USE CASES
+         ============================================ -->
+    <section class="slide" id="s6" style="background:var(--bg-slide);">
+        <span class="section-num">04</span>
+        <div class="float-el float-3" style="width:200px;height:200px;background:rgba(176,168,152,0.2);top:20%;right:5%;"></div>
+
+        <div class="slide-inner" style="padding-left:clamp(1rem,3vw,3rem);">
+            <div class="label reveal">Use Cases</div>
+            <div class="thin-rule"></div>
+            <h2 class="reveal" style="margin-bottom:clamp(1.5rem,3vw,2.5rem);">For ideas that deserve more than a static page.</h2>
+
+            <div class="card-grid reveal-scale" style="grid-template-columns:repeat(2, 1fr);">
+                <div class="card hover-lift hover-glow tilt-card">
+                    <div class="card-icon">✦</div>
+                    <h3>Personal Essays</h3>
+                    <p>Travel stories, memoirs, reflections turned cinematic</p>
+                </div>
+                <div class="card hover-lift hover-glow tilt-card">
+                    <div class="card-icon">◈</div>
+                    <h3>Brand Stories</h3>
+                    <p>Origin stories, launches, campaigns that feel alive</p>
+                </div>
+                <div class="card hover-lift hover-glow tilt-card">
+                    <div class="card-icon">◎</div>
+                    <h3>Research Papers</h3>
+                    <p>Dense ideas as interactive microsites people actually read</p>
+                </div>
+                <div class="card hover-lift hover-glow tilt-card">
+                    <div class="card-icon">❋</div>
+                    <h3>Newsletters</h3>
+                    <p>Turn your best writing into shareable visual experiences</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 6b: LIVE DEMO CUE
+         ============================================ -->
+    <section class="slide" id="s6b" style="background:var(--bg-slide-alt);">
+        <div class="float-el float-2" style="width:350px;height:350px;background:rgba(176,168,152,0.2);top:30%;left:50%;transform:translateX(-50%);"></div>
+
+        <div class="slide-inner" style="position:relative;z-index:1;">
+            <div style="text-align:center;margin-bottom:1.5rem;">
+                <div class="label reveal">Live Demo</div>
+                <div class="thin-rule" style="margin:0.75rem auto;"></div>
+                <h2 class="reveal">Let me show you.</h2>
+            </div>
+            <div class="reveal-scale" style="flex:1;max-height:65vh;overflow:hidden;border:1px solid var(--border-light);box-shadow:0 10px 40px rgba(0,0,0,0.08);">
+                <iframe src="https://capsules.ink/explore" style="width:100%;height:100%;border:none;" loading="lazy"></iframe>
+            </div>
+            <p class="reveal" style="text-align:center;margin-top:1rem;color:var(--text-label);font-size:var(--label-size);">
+                Click any capsule to explore · Try the Bhutan story
+            </p>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 7: TRACTION
+         ============================================ -->
+    <section class="slide" id="s7" style="background:var(--bg-slide);">
+        <span class="section-num">05</span>
+
+        <div class="slide-inner">
+            <div class="split">
+                <div style="padding-left:clamp(1rem,3vw,3rem);">
+                    <div class="label reveal">Traction</div>
+                    <div class="thin-rule"></div>
+                    <h2 class="reveal" style="margin-bottom:clamp(1rem,2vw,1.5rem);">6 months in. Building in public.</h2>
+
+                    <div style="display:grid;grid-template-columns:repeat(2, 1fr);gap:clamp(0.75rem,1.5vw,1rem);margin-bottom:clamp(1rem,2vw,1.5rem);">
+                        <div class="card hover-lift" style="text-align:center;align-items:center;">
+                            <div style="font-family:var(--font-serif);font-size:clamp(1.8rem,3.5vw,2.5rem);font-weight:300;color:var(--text-primary);">300+</div>
+                            <p>Waitlist signups</p>
+                        </div>
+                        <div class="card hover-lift" style="text-align:center;align-items:center;">
+                            <div style="font-family:var(--font-serif);font-size:clamp(1.8rem,3.5vw,2.5rem);font-weight:300;color:var(--text-primary);">10+</div>
+                            <p>Published Capsules</p>
+                        </div>
+                        <div class="card hover-lift" style="text-align:center;align-items:center;">
+                            <div style="font-family:var(--font-serif);font-size:clamp(1.8rem,3.5vw,2.5rem);font-weight:300;color:var(--text-primary);">56.6K</div>
+                            <p>Views on viral post</p>
+                        </div>
+                        <div class="card hover-lift" style="text-align:center;align-items:center;">
+                            <div style="font-family:var(--font-serif);font-size:clamp(1.8rem,3.5vw,2.5rem);font-weight:300;color:var(--text-primary);">2</div>
+                            <p>Revenue paths</p>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:0.4rem;">
+                        <p class="reveal"><strong style="color:var(--text-primary);font-weight:500;">Creative Lab</strong> — done-for-you Capsules for brands and creators</p>
+                        <p class="reveal"><strong style="color:var(--text-primary);font-weight:500;">Capsule Launcher</strong> — self-serve platform (waitlist open)</p>
+                    </div>
+                </div>
+
+                <!-- Viral tweet screenshot -->
+                <div class="reveal-scale" style="display:flex;justify-content:center;align-items:center;">
+                    <a href="https://x.com/timourxyz/status/2001332915846996384" target="_blank" style="text-decoration:none;">
+                        <div class="hover-lift" style="overflow:hidden;border:1px solid var(--border-light);box-shadow:0 15px 40px rgba(0,0,0,0.08);max-width:400px;">
+                            <img src="timour-tweet.jpg" alt="@timourxyz viral tweet about Capsules — 56.6K views, 936 likes" style="width:100%;height:auto;display:block;">
+                        </div>
+                        <p style="text-align:center;margin-top:0.75rem;font-size:var(--label-size);color:var(--text-label);letter-spacing:0.15em;text-transform:uppercase;">936 likes · 59 reposts · 763 bookmarks</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 8: WHY / QUOTE
+         ============================================ -->
+    <section class="slide" id="s8" style="background:var(--bg-slide-alt);">
+        <span class="section-num">06</span>
+
+        <div class="slide-inner">
+            <div class="split">
+                <div class="reveal-scale" style="display:flex;justify-content:center;align-items:center;">
+                    <a href="https://x.com/capsulesink/status/2013631603030008170" target="_blank" style="text-decoration:none;">
+                        <div class="hover-lift" style="overflow:hidden;border:1px solid var(--border-light);box-shadow:0 15px 40px rgba(0,0,0,0.08);max-width:400px;">
+                            <img src="capsulesink-tweet.jpg" alt="@capsulesink origin story tweet — 2.4K views" style="width:100%;height:auto;display:block;">
+                        </div>
+                    </a>
+                </div>
+                <div style="padding-right:clamp(1rem,3vw,3rem);">
+                    <div class="label reveal">Why We Built This</div>
+                    <div class="thin-rule"></div>
+
+                    <div class="quote-block reveal" style="margin-top:1rem;">
+                        <p>"All the different standard formats that people are just bolting AI onto... that's so boring to me. We now have the ability with these tools and these intelligences to create interfaces that have never existed before."</p>
+                        <div class="quote-attr">— Early user</div>
+                    </div>
+
+                    <div style="margin-top:clamp(1rem,2vw,1.5rem);display:flex;flex-direction:column;gap:0.6rem;max-width:500px;">
+                        <p class="reveal">The original Capsule Launcher was an n8n workflow: Google Drive → ChatGPT → Flux → Telegram → Kling.</p>
+                        <p class="reveal">Then we realized: the format itself was the product.</p>
+                        <p class="reveal" style="color:var(--text-primary);font-weight:400;">We're building the publishing medium for the post-AI web.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 9: CLOSE / CTA
+         ============================================ -->
+    <section class="slide" id="s9" style="background:var(--bg-slide);">
+        <div class="float-el float-2" style="width:300px;height:300px;background:rgba(176,168,152,0.25);top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+
+        <div class="slide-inner" style="align-items:center;text-align:center;position:relative;z-index:1;">
+            <h1 class="reveal" style="font-size:clamp(2.5rem,6vw,5rem);font-weight:300;">
+                Make stories that move.
+            </h1>
+            <div class="thin-rule" style="margin:1.5rem auto;"></div>
+            <div class="reveal" style="display:flex;flex-direction:column;gap:1rem;align-items:center;">
+                <a href="https://capsules.ink" style="font-family:var(--font-sans);font-size:var(--label-size);letter-spacing:0.3em;text-transform:uppercase;color:var(--text-primary);text-decoration:none;border-bottom:1px solid var(--text-primary);padding-bottom:3px;" target="_blank">capsules.ink</a>
+                <a href="https://capsules.ink/waitlist" style="font-family:var(--font-sans);font-size:var(--label-size);letter-spacing:0.3em;text-transform:uppercase;color:var(--text-body);text-decoration:none;border-bottom:1px solid var(--text-body);padding-bottom:3px;" target="_blank">Join the waitlist →</a>
+                <a href="https://capsules.ink/creative-lab" style="font-family:var(--font-sans);font-size:var(--label-size);letter-spacing:0.3em;text-transform:uppercase;color:var(--text-body);text-decoration:none;border-bottom:1px solid var(--text-body);padding-bottom:3px;" target="_blank">Creative Lab — build with us</a>
+            </div>
+            <p class="reveal" style="margin-top:clamp(2rem,4vw,3rem);font-size:var(--label-size);color:var(--text-label);">
+                Lina Pauline · @lina_ventures · lina@capsules.ink
+            </p>
+        </div>
+    </section>
+
+    <!-- ============================================
+         JAVASCRIPT
+         ============================================ -->
+    <script>
+        class SlidePresentation {
+            constructor() {
+                this.slides = document.querySelectorAll('.slide');
+                this.currentSlide = 0;
+                this.isTransitioning = false;
+                this.progressBar = document.getElementById('progressBar');
+                this.tiltCards = document.querySelectorAll('.tilt-card');
+
+                this.setupIntersectionObserver();
+                this.setupKeyboardNav();
+                this.setupTouchNav();
+                this.setupWheelNav();
+                this.setupTiltEffect();
+                this.updateProgress();
+            }
+
+            setupIntersectionObserver() {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            const idx = Array.from(this.slides).indexOf(entry.target);
+                            if (idx !== -1) {
+                                this.currentSlide = idx;
+                                this.updateProgress();
+                            }
+                        }
+                    });
+                }, { threshold: 0.5 });
+
+                this.slides.forEach(slide => observer.observe(slide));
+            }
+
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') {
+                        e.preventDefault();
+                        this.goToSlide(this.currentSlide + 1);
+                    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        this.goToSlide(this.currentSlide - 1);
+                    }
+                });
+            }
+
+            setupTouchNav() {
+                let startY = 0;
+                document.addEventListener('touchstart', (e) => { startY = e.touches[0].clientY; }, { passive: true });
+                document.addEventListener('touchend', (e) => {
+                    const diff = startY - e.changedTouches[0].clientY;
+                    if (Math.abs(diff) > 50) this.goToSlide(this.currentSlide + (diff > 0 ? 1 : -1));
+                }, { passive: true });
+            }
+
+            setupWheelNav() {
+                let lastWheel = 0;
+                document.addEventListener('wheel', (e) => {
+                    const now = Date.now();
+                    if (now - lastWheel < 800) return;
+                    lastWheel = now;
+                    if (Math.abs(e.deltaY) > 30) {
+                        this.goToSlide(this.currentSlide + (e.deltaY > 0 ? 1 : -1));
+                    }
+                }, { passive: true });
+            }
+
+            setupTiltEffect() {
+                // Cards tilt slightly toward cursor on hover
+                this.tiltCards.forEach(card => {
+                    card.addEventListener('mousemove', (e) => {
+                        const rect = card.getBoundingClientRect();
+                        const x = (e.clientX - rect.left) / rect.width - 0.5;
+                        const y = (e.clientY - rect.top) / rect.height - 0.5;
+                        card.style.transform = `perspective(600px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg) translateY(-4px)`;
+                    });
+                    card.addEventListener('mouseleave', () => {
+                        card.style.transform = 'perspective(600px) rotateY(0) rotateX(0) translateY(0)';
+                    });
+                });
+            }
+
+            goToSlide(index) {
+                if (index < 0 || index >= this.slides.length || this.isTransitioning) return;
+                this.isTransitioning = true;
+                this.currentSlide = index;
+                this.slides[index].scrollIntoView({ behavior: 'smooth' });
+                this.updateProgress();
+                setTimeout(() => { this.isTransitioning = false; }, 600);
+            }
+
+            updateProgress() {
+                const pct = ((this.currentSlide) / (this.slides.length - 1)) * 100;
+                this.progressBar.style.width = pct + '%';
+            }
+        }
+
+        new SlidePresentation();
+
+        // Capsule autoscroll handled by CSS animation
+    </script>
+</body>
+</html>
